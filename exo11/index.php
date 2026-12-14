@@ -1,15 +1,15 @@
 <?php
-// Début d'un bloc PHP
+// Debut d'un bloc PHP
 
-// Connexion à la base de données (Paramètres imposés par le PDF page 2)
+// Connexion a la base de donnees (Parametres imposes par le PDF page 2)
 $conn = new mysqli('localhost', 'root', '', 'db_persons', 3306);
 
-// Vérification de la connexion
+// Verification de la connexion
 if ($conn->connect_error) {
     die("Erreur de connexion : " . $conn->connect_error);
 }
 
-// Requête pour récupérer toutes les personnes de la table person
+// Requete pour recuperer toutes les personnes de la table person
 $sql = "SELECT * FROM person";
 $result = $conn->query($sql);
 

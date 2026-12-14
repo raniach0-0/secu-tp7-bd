@@ -1,9 +1,9 @@
 <?php
-// On récupère l'ID depuis l'URL
+// On recupere l'ID depuis l'URL
 $id = isset($_GET['id']) ? $_GET['id'] : null;
 if (!$id) { die("Erreur : Aucun ID fourni."); }
 
-// Connexion pour récupérer les infos actuelles
+// Connexion pour recuperer les infos actuelles
 $conn = new mysqli('localhost', 'root', '', 'db_persons', 3306);
 $stmt = $conn->prepare("SELECT * FROM person WHERE id = ?");
 $stmt->bind_param("i", $id);

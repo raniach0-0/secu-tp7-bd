@@ -1,5 +1,5 @@
 <?php
-// On récupère l'ID depuis l'URL
+// On recupere l'ID depuis l'URL
 $id = isset($_GET['id']) ? $_GET['id'] : null;
 if (!$id) { die("Erreur : Aucun ID fourni."); }
 ?>

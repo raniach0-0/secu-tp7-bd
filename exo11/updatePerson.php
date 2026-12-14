@@ -1,20 +1,20 @@
 <?php
-// Connexion à la base de données
+// Connexion a la base de donnees
 $conn = new mysqli('localhost', 'root', '', 'db_persons', 3306);
 if ($conn->connect_error) { die("Erreur de connexion : " . $conn->connect_error); }
 
-// Vérification des données
+// Verification des donnees
 if (isset($_POST['id']) && isset($_POST['valNom']) && isset($_POST['valPrenom']) && isset($_POST['valPoints'])) {
     $id     = $_POST['id'];
     $nom    = $_POST['valNom'];
     $prenom = $_POST['valPrenom'];
     $points = (int)$_POST['valPoints'];
 
-    // Préparation de la requête de mise à jour
+    // Preparation de la requete de mise a jour
     $stmt = $conn->prepare("UPDATE person SET nom=?, prenom=?, points=? WHERE id=?");
     $stmt->bind_param("ssii", $nom, $prenom, $points, $id);
 
-    // Exécution
+    // Execution
     $stmt->execute();
     $stmt->close();
 }
