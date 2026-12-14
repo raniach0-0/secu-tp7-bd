@@ -1,45 +1,29 @@
 <?php
-// 1. Connexion à la base de données (Paramètres imposés par le PDF page 2)
-$host = 'localhost';
-$port = 3306;
-$user = 'root';
-$password = ''; // Vide selon le PDF
-$dbname = 'db_persons';
+// Connexion à la base de données
+$conn = new mysqli('localhost', 'root', '', 'db_persons', 3306);
+if ($conn->connect_error) { die("Erreur de connexion : " . $conn->connect_error); }
 
-// On se connecte avec mysqli
-$conn = new mysqli($host, $user, $password, $dbname, $port);
+// Contrôle de saisie : les 3 champs doivent exister et ne pas être vides
+if (isset($_POST['valNom']) && isset($_POST['valPrenom']) && isset($_POST['valPoints'])
+    && trim($_POST['valNom']) !== "" && trim($_POST['valPrenom']) !== "" && is_numeric($_POST['valPoints'])) {
 
-// Vérification de la connexion
-if ($conn->connect_error) {
-    die("La connexion a échoué : " . $conn->connect_error);
-}
-
-// 2. Récupération des données du formulaire (méthode POST)
-if (isset($_POST['valNom']) && isset($_POST['valPrenom']) && isset($_POST['valPoints'])) {
-    $nom = $_POST['valNom'];
+    // Récupération des données
+    $nom    = $_POST['valNom'];
     $prenom = $_POST['valPrenom'];
-    $points = $_POST['valPoints'];
+    $points = (int)$_POST['valPoints'];
 
-    // 3. Préparation de la requête SQL d'insertion
-    // On utilise des requêtes préparées pour éviter les injections SQL (sécurité)
+    // Préparation de la requête d'insertion
     $stmt = $conn->prepare("INSERT INTO person (nom, prenom, points) VALUES (?, ?, ?)");
-    
-    // "ssi" signifie : string, string, integer (types de données)
     $stmt->bind_param("ssi", $nom, $prenom, $points);
 
-    // 4. Exécution de la requête
-    if ($stmt->execute()) {
-        echo "La personne a été ajoutée avec succès dans la base de données !";
-        // Optionnel : rediriger vers l'index après 2 secondes
-        // header("refresh:2;url=index.php"); 
-    } else {
-        echo "Erreur lors de l'ajout : " . $stmt->error;
-    }
-
+    // Exécution
+    $stmt->execute();
     $stmt->close();
-} else {
-    echo "Veuillez remplir tous les champs.";
 }
 
 $conn->close();
-?>
+
+// Redirection vers index.php
+header('Location: index.php');
+exit;
+// Pas de balise fermante : évite les espaces parasites qui bloquent header()

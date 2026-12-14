@@ -1,24 +1,28 @@
 <?php
-// Début du bloc PHP
+// Début d'un bloc PHP
 
-// 1. Connexion à la base de données
+// Connexion à la base de données (Paramètres imposés par le PDF page 2)
 $conn = new mysqli('localhost', 'root', '', 'db_persons', 3306);
+
+// Vérification de la connexion
 if ($conn->connect_error) {
-    die("La connexion a échoué : " . $conn->connect_error);
+    die("Erreur de connexion : " . $conn->connect_error);
 }
 
-// 2. Récupération de toutes les personnes depuis la base
+// Requête pour récupérer toutes les personnes de la table person
 $sql = "SELECT * FROM person";
 $result = $conn->query($sql);
 
-// On prépare un tableau pour stocker les résultats (comme dans le TP6)
+// Initialisation du tableau $persons
 $persons = array();
+
+// Si des lignes existent, on les ajoute au tableau
 if ($result->num_rows > 0) {
-    // On parcourt les lignes de la base
     while($row = $result->fetch_assoc()) {
-        // On ajoute chaque ligne dans notre tableau (pour garder la structure de votre TP6)
+        // On ajoute chaque ligne (avec son ID) dans le tableau
         $persons[] = array(
-            "nom" => $row["nom"],
+            "id"     => $row["id"],
+            "nom"    => $row["nom"],
             "prenom" => $row["prenom"],
             "points" => $row["points"]
         );
@@ -26,10 +30,59 @@ if ($result->num_rows > 0) {
 }
 $conn->close();
 
-// Le reste de votre code TP6 (calcul du nombre de lignes, boucle d'affichage, etc.) reste EXACTEMENT pareil !
+// Nombre de lignes
 $lignes = count($persons);
+
+// Total des points
 $points = 0;
 ?>
 <!DOCTYPE html>
 <html lang="fr">
-<!-- ... le reste de votre HTML ne change pas ... -->
+<head>
+    <meta charset="UTF-8">
+    <title>TP7 - Persistance des données</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="table_container">
+        <table id="table_persons">
+            <tr>
+                <th>N°</th><th>Nom</th><th>Prénom</th><th>Points</th><th>Actions</th>
+            </tr>
+            <?php
+            // Boucle foreach sur le tableau $persons
+            foreach ($persons as $index => $person) {
+                // Cumul des points
+                $points += $person["points"];
+
+                // Affichage d'une ligne
+                echo '<tr class="row">';
+                echo '<td class="col_number">' . ($index + 1) . '</td>';
+                echo '<td class="col_text">' . htmlspecialchars($person["nom"]) . '</td>';
+                echo '<td class="col_text">' . htmlspecialchars($person["prenom"]) . '</td>';
+                echo '<td class="col_number">' . $person["points"] . '</td>';
+                
+                // NOUVEAU : Boutons d'action avec l'ID de la personne
+                echo '<td class="col_text">';
+                echo '<a href="formUpdate.php?id=' . $person['id'] . '" class="btn-edit">Modifier</a> ';
+                echo '<a href="formDelete.php?id=' . $person['id'] . '" class="btn-del">Supprimer</a>';
+                echo '</td>';
+                echo '</tr>';
+            }
+            ?>
+        </table>
+
+        <div id="container_summary">
+            <p id="p1"><?php echo $lignes; ?> ligne(s)</p>
+            <p id="p2"></p>
+            <p id="p3">Total point(s)= <?php echo $points; ?></p>
+        </div>
+
+        <div id="container_btn">
+            <a class="btn-consol" href="dataJson.php">Console Tableau</a>
+            <!-- On n'a plus besoin du bouton "Supprimer" global, car on supprime par ligne -->
+            <a class="btn-add" href="formAdd.php">Ajouter</a>
+        </div>
+    </div>
+</body>
+</html>
